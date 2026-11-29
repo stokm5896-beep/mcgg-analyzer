@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1220">
+<title>MCGG S8 Analyzer</title>
+<style>
+:root{--bg:#0f1220;--card:#181c30;--line:#272c47;--tx:#e8eaf6;--mut:#8b91b5;--ac:#7c5cff;--ok:#2ecc8f;--warn:#ffb020;--bad:#ff5c7a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,Segoe UI,Roboto,sans-serif;padding-bottom:76px}
+header{padding:16px 16px 8px}
+h1{font-size:19px;margin:0}
+.sub{color:var(--mut);font-size:12.5px}
+main{padding:0 14px 20px}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#12162a;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:11px 2px;font-size:12px}
+nav button.on{color:var(--ac);font-weight:700}
+nav span{display:block;font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:15px}
+.tag{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:middle}
+.t-ok{background:#12372d;color:var(--ok)}.t-com{background:#3a2f0e;color:var(--warn)}.t-gen{background:#262a4a;color:#aab0e0}
+ul{margin:6px 0 0;padding-left:18px}li{margin:3px 0}
+select,input,button.b{width:100%;background:#0f1328;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px;font-size:15px}
+button.b{background:var(--ac);border:0;font-weight:700;margin-top:8px}
+button.g{background:#222748}
+.row{display:flex;gap:8px;align-items:center}
+.syn{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.syn .nm{font-weight:700}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#222748;color:var(--tx);font-size:18px}
+.step b{min-width:22px;text-align:center;font-size:17px}
+.bp{font-size:12px;color:var(--mut);margin-top:6px}
+.bar{height:6px;background:#0f1328;border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.res{border-left:4px solid var(--ac)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.grid div{background:#0f1328;border-radius:10px;padding:8px}.grid b{font-size:20px;display:block}
+label.ck{display:flex;gap:9px;align-items:flex-start;margin:7px 0}
+label.ck input{width:20px;height:20px;margin-top:2px;flex:none}
+small{color:var(--mut)}
+a{color:var(--ac)}
+textarea{width:100%;background:#0f1328;border:1px solid var(--line);color:var(--tx);border-radius:10px;padding:10px;font-size:14px;margin-top:8px;font-family:inherit}
+code{background:#0f1328;padding:1px 5px;border-radius:5px;font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.chip{background:#0f1328;border:1px solid var(--line);color:var(--tx);border-radius:99px;padding:7px 12px;font-size:13.5px}
+.chip.on{background:var(--ac);border-color:var(--ac);font-weight:700}
+.chip small{opacity:.7;margin-left:4px;color:inherit}
+nav button{font-size:11px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔️ MCGG S8 Analyzer</h1>
+  <div class="sub">Season 8 · Grand Magic Clash (Arena para Penyihir) · alat bantu analisis strategi</div>
+</header>
+<main>
+
+<!-- META -->
+<section id="meta" class="tab on">
+  <div class="card"><h3>Info Season 8 <span class="tag t-ok">dilaporkan media</span></h3>
+  <ul>
+    <li>Season 8 mulai <b>16 November 2026</b>, bertajuk Grand Magic Clash.</li>
+    <li>Sinergi baru: <b>Fairy Tail</b> (kolaborasi), <b>Titan</b>, <b>Frostrider</b>.</li>
+    <li>Sinergi kembali: <b>Dawnbringer</b> (S2) dan <b>Dragonslayer</b> (S1).</li>
+    <li>Fairy Tail: hero memberi tanda elemen ke musuh saat memberi damage; makin banyak anggota, makin banyak tanda. Ada Ultra Synergy 10 hero.</li>
+    <li>Fitur baru: <b>Commander Power</b>, <b>Wheel of Fate</b>, mode <b>4V4</b>.</li>
+    <li>Tidak ada commander baru. <b>Vexana</b> sering di-ban karena bisa menumpuk item dari Go Go Box.</li>
+    <li>Ada 8 hero 5-gold, plus <b>Alpha</b> sebagai satu-satunya hero 7-gold.</li>
+    <li>Sebagian besar sinergi aktif bertahap di 2, 4, 6 hero. Magic Crystal dari Go Go Box menambah hitungan.</li>
+  </ul></div>
+
+  <div class="card"><h3>Meta awal season <span class="tag t-com">dari komunitas</span></h3>
+  <ul>
+    <li><b>Dauntless + Stargazer</b> disebut opsi aman untuk push rank.</li>
+    <li>Commander yang dipakai di video meta: <b>Kalea, Lukas, Brody</b>.</li>
+    <li>Brody: build banyak hero 4-gold/5-gold, lalu naikkan ke bintang 2 begitu level 9.</li>
+  </ul>
+  <small>Meta cepat berubah tiap patch. Cek ulang setelah update.</small></div>
+
+  <div class="card"><h3>Prinsip umum <span class="tag t-gen">umum auto-battler</span></h3>
+  <ul>
+    <li>Fokus 1 sinergi utama + 1-2 pendukung, jangan sebar banyak sinergi setengah jadi.</li>
+    <li>Pilih Go Go Card yang menambah sinergi utamamu, bukan kartu acak.</li>
+    <li>Tank di depan, carry utama di belakang, jauhkan dari assassin musuh.</li>
+    <li>Pantau lawan terdekat tiap ronde dan sesuaikan posisi.</li>
+  </ul></div>
+  <div class="card"><small>Angka detail tiap sinergi (bonus stat, jumlah hero) belum terverifikasi di sini. Cek <b>Synergy Guide</b> di dalam game, lalu edit breakpoint di tab Analisis.</small></div>
+</section>
+
+<!-- OTOMATIS -->
+<section id="auto" class="tab">
+  <div class="card"><h3>1. Database hero</h3>
+    <small>Isi sekali dari game. Satu hero per baris: <code>Nama;Biaya;Sinergi1,Sinergi2</code>. Biaya boleh dikosongkan. Contoh: <code>Nana;2;Stargazer,Dauntless</code></small>
+    <textarea id="impTxt" rows="5" placeholder="Nana;2;Stargazer,Dauntless&#10;Balmond;3;Titan"></textarea>
+    <button class="b" onclick="importHeroes()">Impor / tambah</button>
+    <div id="dbInfo" style="margin-top:8px"></div>
+  </div>
+  <div class="card"><h3>2. Formasi</h3>
+    <small>Tap hero yang ada di papanmu. Analisis berjalan otomatis.</small>
+    <input id="hSearch" placeholder="Cari hero..." oninput="renderChips()" style="margin-top:8px">
+    <div id="chips" class="chips"></div>
+    <button class="b g" onclick="clearLineup()">Kosongkan formasi</button>
+  </div>
+  <div id="autoRes"></div>
+</section>
+
+<!-- ANALISIS -->
+<section id="analisis" class="tab">
+  <div class="card"><h3>Commander</h3>
+    <select id="cmd"></select>
+    <input id="cmdNew" placeholder="Atau ketik commander lain" style="margin-top:8px">
+  </div>
+  <div id="syns"></div>
+  <div class="card"><h3>Tambah sinergi</h3>
+    <div class="row"><input id="nName" placeholder="Nama sinergi"><input id="nBp" placeholder="2,4,6" style="max-width:110px"></div>
+    <button class="b g" onclick="addSyn()">+ Tambah</button>
+  </div>
+  <div id="hasil"></div>
+  <button class="b g" onclick="resetCounts()">Reset jumlah hero</button>
+</section>
+
+<!-- FASE -->
+<section id="fase" class="tab">
+  <div class="card"><h3>Awal (ronde 1-2)</h3>
+    <label class="ck"><input type="checkbox"><span>Pilih commander yang cocok dengan rencana sinergi</span></label>
+    <label class="ck"><input type="checkbox"><span>Ambil hero murah yang mulai membentuk 1-2 sinergi inti</span></label>
+    <label class="ck"><input type="checkbox"><span>Jangan boros gold untuk hero yang tidak masuk rencana</span></label>
+  </div>
+  <div class="card"><h3>Tengah</h3>
+    <label class="ck"><input type="checkbox"><span>Rencana sinergi utama sudah jelas</span></label>
+    <label class="ck"><input type="checkbox"><span>Go Go Card dipilih sesuai sinergi utama</span></label>
+    <label class="ck"><input type="checkbox"><span>Cek HP: kalau mulai turun, prioritaskan kekuatan papan</span></label>
+    <label class="ck"><input type="checkbox"><span>Tentukan tank dan carry, pasang item ke carry</span></label>
+  </div>
+  <div class="card"><h3>Akhir</h3>
+    <label class="ck"><input type="checkbox"><span>Naikkan hero inti ke bintang 2 atau 3</span></label>
+    <label class="ck"><input type="checkbox"><span>Pertimbangkan hero 5-gold / Alpha jika sinergi cocok</span></label>
+    <label class="ck"><input type="checkbox"><span>Atur posisi melawan lawan berikutnya</span></label>
+  </div>
+  <div class="card"><small>Checklist ini panduan umum, bukan data resmi season. Tidak tersimpan, centang ulang tiap match.</small>
+  <button class="b g" onclick="document.querySelectorAll('#fase input').forEach(c=>c.checked=false)">Reset checklist</button></div>
+</section>
+
+<!-- CATATAN -->
+<section id="catatan" class="tab">
+  <div class="card"><h3>Catat match</h3>
+    <input id="mCmd" placeholder="Commander">
+    <input id="mSyn" placeholder="Sinergi utama" style="margin-top:8px">
+    <select id="mPos" style="margin-top:8px"></select>
+    <button class="b" onclick="addMatch()">Simpan</button>
+  </div>
+  <div id="stat"></div>
+  <div id="log"></div>
+  <button class="b g" onclick="clearLog()">Hapus semua catatan</button>
+</section>
+
+</main>
+
+<nav>
+  <button class="on" data-t="meta"><span>📊</span>Meta</button>
+  <button data-t="auto"><span>🤖</span>Otomatis</button>
+  <button data-t="analisis"><span>🧮</span>Manual</button>
+  <button data-t="fase"><span>✅</span>Fase</button>
+  <button data-t="catatan"><span>📝</span>Catatan</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+/* tabs */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');$(b.dataset.t).classList.add('on');window.scrollTo(0,0);
+});
+
+/* data */
+const COMMANDERS=['Brody','Kalea','Lukas','Vexana','Layla','Nana','Chou'];
+const DEFAULT_SYN=[
+ {n:'Stargazer',bp:[2,4,6],c:0},
+ {n:'Dauntless',bp:[2,4,6],c:0},
+ {n:'Fairy Tail',bp:[2,4,6,10],c:0,u:1},
+ {n:'Titan',bp:[2,4,6],c:0},
+ {n:'Frostrider',bp:[2,4,6],c:0},
+ {n:'Dawnbringer',bp:[2,4,6],c:0},
+ {n:'Dragonslayer',bp:[2,4,6],c:0}
+];
+let syns=load('syns',DEFAULT_SYN);
+let cmd=load('cmd',COMMANDERS[0]);
+
+/* analisis */
+function renderCmd(){
+  const s=$('cmd');s.innerHTML=COMMANDERS.map(c=>`<option>${c}</option>`).join('');
+  if(!COMMANDERS.includes(cmd)){s.insertAdjacentHTML('beforeend',`<option>${esc(cmd)}</option>`)}
+  s.value=cmd;
+}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+$('cmd').onchange=e=>{cmd=e.target.value;save('cmd',cmd);analyze()};
+$('cmdNew').onchange=e=>{const v=e.target.value.trim();if(v){cmd=v;save('cmd',v);renderCmd();e.target.value='';analyze()}};
+
+function tierOf(s){let t=0;s.bp.forEach(b=>{if(s.c>=b)t=b});return t}
+function nextOf(s){return s.bp.find(b=>b>s.c)||null}
+
+function renderSyns(){
+  $('syns').innerHTML=syns.map((s,i)=>{
+    const t=tierOf(s),nx=nextOf(s),mx=s.bp[s.bp.length-1];
+    return `<div class="card">
+     <div class="syn"><div><span class="nm">${esc(s.n)}</span>${s.u?'<span class="tag t-com">breakpoint belum pasti</span>':''}
+       <div class="bp">Tier aktif: ${t?t+' hero':'belum aktif'}${nx?` · berikut: ${nx} (butuh ${nx-s.c} lagi)`:' · maksimal'}</div></div>
+       <div class="step"><button onclick="chg(${i},-1)">−</button><b>${s.c}</b><button onclick="chg(${i},1)">+</button></div></div>
+     <div class="bar"><i style="width:${Math.min(100,s.c/mx*100)}%"></i></div>
+     <div class="row" style="margin-top:8px"><small style="white-space:nowrap">Breakpoint</small>
+       <input value="${s.bp.join(',')}" onchange="setBp(${i},this.value)" style="padding:6px 8px;font-size:13px">
+       <button class="step" style="width:36px;height:34px;border-radius:8px;border:1px solid var(--line);background:#222748;color:var(--bad)" onclick="delSyn(${i})">✕</button></div>
+    </div>`}).join('');
+}
+function chg(i,d){syns[i].c=Math.max(0,Math.min(20,syns[i].c+d));save('syns',syns);renderSyns();analyze()}
+function setBp(i,v){const a=v.split(',').map(x=>parseInt(x)).filter(x=>x>0).sort((a,b)=>a-b);if(a.length){syns[i].bp=a;save('syns',syns)}renderSyns();analyze()}
+function delSyn(i){syns.splice(i,1);save('syns',syns);renderSyns();analyze()}
+function addSyn(){
+  const n=$('nName').value.trim();if(!n)return;
+  let a=$('nBp').value.split(',').map(x=>parseInt(x)).filter(x=>x>0).sort((a,b)=>a-b);if(!a.length)a=[2,4,6];
+  syns.push({n,bp:a,c:0});save('syns',syns);$('nName').value='';$('nBp').value='';renderSyns();analyze()
+}
+function resetCounts(){syns.forEach(s=>s.c=0);save('syns',syns);renderSyns();analyze()}
+
+function analyze(){
+  const used=syns.filter(s=>s.c>0);
+  if(!used.length){$('hasil').innerHTML='<div class="card res"><b>Analisis</b><br><small>Isi jumlah hero tiap sinergi untuk melihat saran.</small></div>';return}
+  const active=used.filter(s=>tierOf(s)>0);
+  const dead=used.filter(s=>tierOf(s)===0);
+  const rank=[...used].sort((a,b)=>(b.c/b.bp[b.bp.length-1])-(a.c/a.bp[a.bp.length-1]));
+  const main=rank[0],nx=nextOf(main);
+  const near=used.filter(s=>{const n=nextOf(s);return n&&n-s.c===1&&s!==main});
+  let tips=[];
+  if(!active.length)tips.push(['bad','Belum ada sinergi aktif. Kumpulkan hero dari 1-2 sinergi dulu.']);
+  if(main)tips.push(['ok',`Fokus utama: <b>${esc(main.n)}</b> (${main.c} hero)`+(nx?`. Butuh ${nx-main.c} hero lagi untuk tier ${nx}.`:'. Sudah tier maksimal.')]);
+  if(near.length)tips.push(['ok','Hampir aktif (kurang 1): '+near.map(s=>`<b>${esc(s.n)}</b>`).join(', ')+'. Cari hero tumpang-tindih agar dua sinergi naik sekaligus.']);
+  if(dead.length>=3)tips.push(['warn','Terlalu tersebar: '+dead.map(s=>esc(s.n)).join(', ')+' belum aktif. Pilih satu dan buang sisanya.']);
+  else if(dead.length)tips.push(['warn','Sinergi belum aktif: '+dead.map(s=>esc(s.n)).join(', ')+'. Lengkapi atau ganti.']);
+  if(active.length>=4)tips.push(['ok',`${active.length} sinergi aktif sekaligus. Cek apakah ada bonus untuk banyak sinergi aktif di commander/kartumu.`]);
+  const total=used.reduce((a,s)=>a+s.c,0);
+  $('hasil').innerHTML=`<div class="card res"><h3>Analisis · ${esc(cmd)}</h3>
+   <div class="grid"><div><b>${active.length}</b><small>aktif</small></div><div><b>${dead.length}</b><small>belum aktif</small></div><div><b>${total}</b><small>total hitungan</small></div></div>
+   <ul>${tips.map(t=>`<li class="${t[0]}">${t[1]}</li>`).join('')}</ul>
+   <small>Total hitungan bisa lebih besar dari jumlah hero di papan karena satu hero bisa punya dua sinergi.</small></div>`;
+}
+
+/* catatan */
+$('mPos').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}">Peringkat ${n}</option>`).join('');
+let log=load('log',[]);
+function addMatch(){
+  const c=$('mCmd').value.trim()||cmd,s=$('mSyn').value.trim()||'-';
+  log.unshift({c,s,p:+$('mPos').value,d:new Date().toLocaleDateString('id-ID')});
+  save('log',log);$('mSyn').value='';renderLog();
+}
+function clearLog(){if(confirm('Hapus semua catatan?')){log=[];save('log',log);renderLog()}}
+function renderLog(){
+  if(!log.length){$('stat').innerHTML='';$('log').innerHTML='<div class="card"><small>Belum ada catatan.</small></div>';return}
+  const avg=(log.reduce((a,m)=>a+m.p,0)/log.length).toFixed(2);
+  const top4=Math.round(log.filter(m=>m.p<=4).length/log.length*100);
+  const first=log.filter(m=>m.p===1).length;
+  const by={};log.forEach(m=>{(by[m.c]=by[m.c]||[]).push(m.p)});
+  const rows=Object.entries(by).map(([k,v])=>[k,v.length,(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2)]).sort((a,b)=>a[2]-b[2]);
+  $('stat').innerHTML=`<div class="card"><h3>Statistik</h3>
+    <div class="grid"><div><b>${avg}</b><small>rata-rata</small></div><div><b>${top4}%</b><small>top 4</small></div><div><b>${first}</b><small>juara 1</small></div></div>
+    <ul>${rows.map(r=>`<li>${esc(r[0])}: ${r[1]}x, rata-rata ${r[2]}</li>`).join('')}</ul></div>`;
+  $('log').innerHTML=log.slice(0,30).map(m=>`<div class="card syn"><div><b>${esc(m.c)}</b> · ${esc(m.s)}<br><small>${m.d}</small></div><b class="${m.p<=4?'ok':'bad'}">#${m.p}</b></div>`).join('');
+}
+
+/* otomatis: database hero + formasi */
+let heroes=load('heroes',[]),lineup=load('lineup',[]),bonus=load('bonus',{}),autoNames=[];
+function synDef(n){return syns.find(s=>s.n.toLowerCase()===n.toLowerCase())}
+function canon(n){
+  const d=synDef(n);if(d)return d.n;
+  syns.push({n,bp:[2,4,6],c:0});return n;
+}
+function importHeroes(){
+  let add=0;
+  $('impTxt').value.split('\n').forEach(l=>{
+    l=l.trim();if(!l)return;
+    const p=l.split(/[;|\t]/).map(x=>x.trim());
+    const n=p[0];if(!n)return;
+    let cost='',sy='';
+    if(p.length>=3){cost=p[1];sy=p[2]}else{sy=p[1]||''}
+    const list=[...new Set(sy.split(',').map(x=>x.trim()).filter(Boolean).map(canon))];
+    const i=heroes.findIndex(h=>h.n.toLowerCase()===n.toLowerCase());
+    const h={n,c:cost,s:list};
+    if(i>=0)heroes[i]=h;else heroes.push(h);
+    add++;
+  });
+  save('heroes',heroes);save('syns',syns);
+  $('impTxt').value='';
+  renderSyns();renderAll();
+}
+function clearDB(){if(confirm('Hapus semua hero di database dan formasi?')){heroes=[];lineup=[];bonus={};save('heroes',heroes);save('lineup',lineup);save('bonus',bonus);renderAll()}}
+function toggleH(i){
+  const n=heroes[i].n,k=lineup.indexOf(n);
+  if(k>=0)lineup.splice(k,1);else lineup.push(n);
+  save('lineup',lineup);renderChips();renderAuto();
+}
+function clearLineup(){lineup=[];bonus={};save('lineup',lineup);save('bonus',bonus);renderChips();renderAuto()}
+function bon(i,d){const n=autoNames[i];bonus[n]=Math.max(0,Math.min(6,(bonus[n]||0)+d));save('bonus',bonus);renderAuto()}
+function renderAll(){renderDB();renderChips();renderAuto()}
+function renderDB(){
+  if(!heroes.length){$('dbInfo').innerHTML='<small>Database masih kosong.</small>';return}
+  const m={};heroes.forEach(h=>h.s.forEach(s=>m[s]=(m[s]||0)+1));
+  const map=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(e=>`${esc(e[0])} ${e[1]}`).join(' · ');
+  $('dbInfo').innerHTML=`<small><b>${heroes.length}</b> hero tersimpan.<br>Peta sinergi (jumlah hero): ${map||'-'}</small>
+   <button class="b g" onclick="clearDB()">Hapus database</button>`;
+}
+function renderChips(){
+  const q=($('hSearch').value||'').toLowerCase();
+  if(!heroes.length){$('chips').innerHTML='<small>Isi database hero dulu.</small>';return}
+  const list=heroes.map((h,i)=>({h,i})).filter(x=>x.h.n.toLowerCase().includes(q))
+    .sort((a,b)=>(parseInt(a.h.c)||0)-(parseInt(b.h.c)||0)||a.h.n.localeCompare(b.h.n));
+  $('chips').innerHTML=list.map(x=>`<button class="chip ${lineup.includes(x.h.n)?'on':''}" onclick="toggleH(${x.i})">${esc(x.h.n)}${x.h.c?`<small>${esc(x.h.c)}g</small>`:''}</button>`).join('')||'<small>Tidak ada hasil.</small>';
+}
+function renderAuto(){
+  const box=$('autoRes');
+  const sel=lineup.map(n=>heroes.find(h=>h.n===n)).filter(Boolean);
+  if(!sel.length){box.innerHTML='<div class="card res"><b>Analisis otomatis</b><br><small>Pilih hero di formasi untuk melihat hasil.</small></div>';return}
+  const cnt={};
+  sel.forEach(h=>h.s.forEach(s=>cnt[s]=(cnt[s]||0)+1));
+  Object.keys(bonus).forEach(s=>{if(bonus[s]&&cnt[s])cnt[s]+=bonus[s]});
+  const rows=Object.keys(cnt).map(n=>{const d=synDef(n);return{n,bp:d?d.bp:[2,4,6],c:cnt[n]}})
+    .sort((a,b)=>(b.c/b.bp[b.bp.length-1])-(a.c/a.bp[a.bp.length-1]));
+  autoNames=rows.map(r=>r.n);
+  const active=rows.filter(r=>tierOf(r)>0),dead=rows.filter(r=>tierOf(r)===0);
+  const tips=[];
+  if(!rows.length)tips.push(['warn','Hero di formasi belum punya sinergi di database.']);
+  else if(!active.length)tips.push(['bad','Belum ada sinergi aktif di formasi ini.']);
+  if(rows.length){
+    const main=rows[0],nx=nextOf(main);
+    tips.push(['ok',`Sinergi utama: <b>${esc(main.n)}</b> (${main.c})`+(nx?`. Butuh ${nx-main.c} lagi untuk tier ${nx}.`:'. Tier maksimal.')]);
+  }
+  const near=rows.filter(r=>{const n=nextOf(r);return n&&n-r.c===1});
+  if(near.length)tips.push(['ok','Kurang 1 hero: '+near.map(r=>`<b>${esc(r.n)}</b>`).join(', ')]);
+  if(dead.length>=3)tips.push(['warn','Terlalu tersebar, belum aktif: '+dead.map(r=>esc(r.n)).join(', ')]);
+  const weak=sel.filter(h=>h.s.length&&!h.s.some(s=>{const r=rows.find(x=>x.n===s);return r&&tierOf(r)>0}));
+  if(weak.length)tips.push(['warn','Hero tanpa sinergi aktif (pertimbangkan ganti): '+weak.map(h=>esc(h.n)).join(', ')]);
+  const sug=heroes.filter(h=>!lineup.includes(h.n)).map(h=>{
+    let sc=0,why=[];
+    h.s.forEach(s=>{const r=rows.find(x=>x.n===s);if(!r)return;const n=nextOf(r);
+      if(n){if(r.c+1>=n){sc+=3;why.push(`${esc(s)} → tier ${n}`)}else{sc+=1;why.push(esc(s))}}});
+    return{h,sc,why};
+  }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,5);
+  if(sug.length)tips.push(['ok','Hero disarankan: '+sug.map(x=>`<b>${esc(x.h.n)}</b> (${x.why.join(', ')})`).join('; ')]);
+  box.innerHTML=`<div class="card res"><h3>Analisis otomatis · ${esc(cmd)}</h3>
+   <div class="grid"><div><b>${sel.length}</b><small>hero</small></div><div><b>${active.length}</b><small>aktif</small></div><div><b>${dead.length}</b><small>belum aktif</small></div></div>
+   <ul>${tips.map(t=>`<li class="${t[0]}">${t[1]}</li>`).join('')}</ul></div>`+
+   rows.map((r,i)=>{const t=tierOf(r),nx=nextOf(r),mx=r.bp[r.bp.length-1];
+    return `<div class="card"><div class="syn"><div><span class="nm">${esc(r.n)}</span>
+     <div class="bp">${t?'Aktif tier '+t:'Belum aktif'}${nx?` · berikut ${nx} (butuh ${nx-r.c})`:' · maksimal'}</div></div>
+     <div class="step"><small>Crystal</small><button onclick="bon(${i},-1)">−</button><b>${bonus[r.n]||0}</b><button onclick="bon(${i},1)">+</button></div></div>
+     <div class="bar"><i style="width:${Math.min(100,r.c/mx*100)}%"></i></div>
+     <div class="bp">Hitungan: ${r.c} dari ${mx}</div></div>`}).join('');
+}
+
+renderCmd();renderSyns();analyze();renderLog();renderAll();
+</script>
+</body>
+</html>
